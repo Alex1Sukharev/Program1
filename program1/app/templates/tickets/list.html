@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Заявки</h2>
+  {% if current_user.role_name in ["Admin","Manager"] %}
+    <a class="btn btn-primary" href="{{ url_for('tickets.new_ticket') }}">Новая заявка</a>
+  {% endif %}
+</div>
+
+<div class="mb-3 d-flex gap-2 flex-wrap">
+  <a class="btn btn-sm {{ 'btn-dark' if not status else 'btn-outline-dark' }}" href="{{ url_for('tickets.list_tickets') }}">Все</a>
+  <a class="btn btn-sm {{ 'btn-dark' if status=='NEW' else 'btn-outline-dark' }}" href="{{ url_for('tickets.list_tickets', status='NEW') }}">Новые</a>
+  <a class="btn btn-sm {{ 'btn-dark' if status=='IN_PROGRESS' else 'btn-outline-dark' }}" href="{{ url_for('tickets.list_tickets', status='IN_PROGRESS') }}">В работе</a>
+  <a class="btn btn-sm {{ 'btn-dark' if status=='DONE' else 'btn-outline-dark' }}" href="{{ url_for('tickets.list_tickets', status='DONE') }}">Завершенные</a>
+  <a class="btn btn-sm {{ 'btn-dark' if status=='CANCELED' else 'btn-outline-dark' }}" href="{{ url_for('tickets.list_tickets', status='CANCELED') }}">Отмененные</a>
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>#</th>
+          <th>Тема</th>
+          <th>Клиент</th>
+          <th>Приоритет</th>
+          <th>Статус</th>
+          <th>Исполнитель</th>
+          <th>Создана</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for t in tickets %}
+          <tr>
+            <td>{{ t.id }}</td>
+            <td class="fw-semibold">{{ t.title }}</td>
+            <td>{{ t.client.name }}</td>
+            <td>{{ t.priority }}</td>
+            <td><span class="badge bg-{{ 'secondary' if t.status=='NEW' else ('warning' if t.status=='IN_PROGRESS' else ('success' if t.status=='DONE' else 'dark')) }}">{{ t.status }}</span></td>
+            <td>{{ t.assignee.full_name if t.assignee else '—' }}</td>
+            <td class="text-muted">{{ t.created_at.strftime('%Y-%m-%d %H:%M') }}</td>
+            <td class="text-end">
+              <a class="btn btn-sm btn-outline-primary" href="{{ url_for('tickets.view_ticket', ticket_id=t.id) }}">Открыть</a>
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

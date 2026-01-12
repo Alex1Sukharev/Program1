@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Экспорт данных</h2>
+<p class="text-muted">Можно выгрузить данные в CSV или Excel (XLSX) для дальнейшего анализа или подготовки демонстрационных материалов.</p>
+
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <div class="fw-semibold mb-2">Клиенты</div>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.export_download', entity='clients', fmt='csv') }}">CSV</a>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.export_download', entity='clients', fmt='xlsx') }}">XLSX</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <div class="fw-semibold mb-2">Заявки</div>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.export_download', entity='tickets', fmt='csv') }}">CSV</a>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.export_download', entity='tickets', fmt='xlsx') }}">XLSX</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <div class="fw-semibold mb-2">Номенклатура (расходники)</div>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.export_download', entity='items', fmt='csv') }}">CSV</a>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.export_download', entity='items', fmt='xlsx') }}">XLSX</a>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card">
+      <div class="card-body">
+        <div class="fw-semibold mb-2">Движения склада</div>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.export_download', entity='movements', fmt='csv') }}">CSV</a>
+        <a class="btn btn-sm btn-outline-primary" href="{{ url_for('admin.export_download', entity='movements', fmt='xlsx') }}">XLSX</a>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

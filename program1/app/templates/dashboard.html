@@ -1,0 +1,97 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Панель управления</h2>
+
+<div class="row g-3 mb-3">
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted">Открытые заявки</div>
+        <div class="fs-3 fw-bold">{{ open_cnt }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-3">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted">Завершено (всего)</div>
+        <div class="fs-3 fw-bold">{{ done_cnt }}</div>
+      </div>
+    </div>
+  </div>
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <div class="text-muted">KPI за последние 30 дней</div>
+        <div class="row">
+          <div class="col-6">SLA (по закрытым):</div>
+          <div class="col-6 text-end fw-semibold">{{ (kpi.sla_pct|round(1)) ~ '%' if kpi.sla_pct is not none else '—' }}</div>
+          <div class="col-6">Среднее время реакции:</div>
+          <div class="col-6 text-end fw-semibold">{{ (kpi.avg_reaction_min|round(1)) ~ ' мин' if kpi.avg_reaction_min is not none else '—' }}</div>
+          <div class="col-6">Среднее время решения:</div>
+          <div class="col-6 text-end fw-semibold">{{ (kpi.avg_resolution_min|round(1)) ~ ' мин' if kpi.avg_resolution_min is not none else '—' }}</div>
+          <div class="col-6">Трудозатраты:</div>
+          <div class="col-6 text-end fw-semibold">{{ kpi.labor_minutes }} мин</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white">
+        <div class="d-flex justify-content-between align-items-center">
+          <span class="fw-semibold">Рекомендации по складу (ROP)</span>
+          <a class="btn btn-sm btn-outline-primary" href="{{ url_for('reports.forecast_report') }}">Открыть</a>
+        </div>
+      </div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr>
+                <th>Материал</th>
+                <th class="text-end">Остаток</th>
+                <th class="text-end">ROP</th>
+                <th class="text-end">Реком.</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in recs %}
+                <tr class="{{ 'table-warning' if r.needs_order else '' }}">
+                  <td>{{ r.sku }} — {{ r.name }}</td>
+                  <td class="text-end">{{ r.stock }}</td>
+                  <td class="text-end">{{ r.rop }}</td>
+                  <td class="text-end">{{ r.recommended_qty }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="text-muted small">Подсветка — позиции, которые требуют заказа (остаток ≤ ROP).</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="col-lg-6">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white">
+        <span class="fw-semibold">Быстрые действия</span>
+      </div>
+      <div class="card-body d-flex gap-2 flex-wrap">
+        <a class="btn btn-primary" href="{{ url_for('tickets.new_ticket') }}">Создать заявку</a>
+        <a class="btn btn-outline-primary" href="{{ url_for('inventory.new_movement') }}">Провести движение</a>
+        <a class="btn btn-outline-secondary" href="{{ url_for('tickets.list_tickets', status='NEW') }}">Новые заявки</a>
+        <a class="btn btn-outline-secondary" href="{{ url_for('tickets.list_tickets', status='IN_PROGRESS') }}">В работе</a>
+      </div>
+      <div class="card-body pt-0">
+        <div class="alert alert-info mb-0">
+          Логика доступа: инженер видит только свои заявки и не может изменять критичные поля (клиент/исполнитель/договор).
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

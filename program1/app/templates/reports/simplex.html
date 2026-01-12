@@ -1,0 +1,126 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="container mt-4">
+  <h2>Оптимизация закупок расходных материалов (метод ситуационного анализа)</h2>
+
+  <div class="alert alert-info mt-3">
+    <h5 class="mb-2">Что оптимизируем</h5>
+    <div>
+      Мы подбираем <b>количество к заказу</b> по каждому расходнику с использованием <b>приоритизации закупок</b>
+      при ограничении по <b>бюджету</b>. Метод учитывает критичность позиций, время поставки и интенсивность использования.
+    </div>
+  </div>
+
+  <form method="post">
+    <div class="card mb-3">
+      <div class="card-body">
+        <div class="row g-3">
+          <div class="col-md-10">
+            <label class="form-label">Бюджет, ₸</label>
+            <input class="form-control" type="number" step="0.01" name="budget" value="{{ budget }}" required>
+            <div class="form-text">Ограничение: сумма (цена × количество) не превышает бюджет.</div>
+          </div>
+          <div class="col-md-2">
+            <label class="form-label">&nbsp;</label>
+            <button class="btn btn-primary w-100" type="submit">Рассчитать</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-body">
+        {% if not rows %}
+          <div class="text-muted">
+            Нет данных по складу. Создайте материалы в разделе «Склад и материалы» или пересоздайте БД.
+          </div>
+        {% else %}
+          <div class="table-responsive">
+            <table class="table table-sm align-middle">
+              <thead>
+                <tr>
+                  <th style="width:70px;">Выбор</th>
+                  <th>Расходник</th>
+                  <th style="width:120px;">Остаток</th>
+                  <th style="width:140px;">Рекомендовано</th>
+                  <th style="width:140px;">Цена за ед., ₸</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% for r in rows %}
+                <tr>
+                  <td>
+                    <input type="checkbox" name="use_{{ r.id }}" {% if r.use %}checked{% endif %}>
+                  </td>
+                  <td>{{ r.name }}</td>
+                  <td>{{ r.stock }}</td>
+                  <td>
+                    {% if r.recommended and r.recommended > 0 %}
+                      <b>{{ "%.2f"|format(r.recommended) }}</b>
+                    {% else %}
+                      <span class="text-muted">—</span>
+                    {% endif %}
+                  </td>
+                  <td>{{ "%.2f"|format(r.price) }}</td>
+                </tr>
+                {% endfor %}
+              </tbody>
+            </table>
+          </div>
+
+          <div class="mt-2 text-muted">
+            <b>Подсказка:</b> Цена берётся из истории закупок (последняя цена из PurchaseOrderItem). <br>
+            Рекомендации формируются на основе критичности позиций, времени поставки и интенсивности использования.
+          </div>
+
+          <button class="btn btn-primary mt-3" type="submit">Рассчитать план закупки</button>
+        {% endif %}
+      </div>
+    </div>
+  </form>
+
+  {% if error %}
+    <div class="alert alert-danger mt-3">{{ error }}</div>
+  {% endif %}
+
+  {% if result_rows %}
+    <div class="card mt-3">
+      <div class="card-body">
+        <h5>Результат оптимизации</h5>
+        <div class="table-responsive">
+          <table class="table table-sm">
+            <thead>
+              <tr>
+                <th>Расходник</th>
+                <th style="width:120px;">Кол-во</th>
+                <th style="width:140px;">Цена</th>
+                <th style="width:140px;">Стоимость</th>
+                <th style="width:120px;">Приоритет скор</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for rr in result_rows %}
+                {% if rr._totals %}
+                  <tr class="table-light">
+                    <td colspan="3"><b>Итого</b></td>
+                    <td><b>{{ rr.total_cost }}</b></td>
+                    <td></td>
+                  </tr>
+                {% else %}
+                  <tr>
+                    <td>{{ rr.name }}</td>
+                    <td>{{ rr.qty }}</td>
+                    <td>{{ rr.price }}</td>
+                    <td>{{ rr.cost }}</td>
+                    <td>{{ rr.priority_score }}</td>
+                  </tr>
+                {% endif %}
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

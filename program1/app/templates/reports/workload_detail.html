@@ -1,0 +1,115 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h2 class="mb-1">Работы инженера: {{ engineer.full_name }}</h2>
+    <div class="text-muted">
+      <a href="{{ url_for('reports.workload_report') }}" class="text-decoration-none">← Вернуться к списку инженеров</a>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm mb-3">
+  <div class="card-body">
+    <div class="row">
+      <div class="col-md-3">
+        <div class="text-muted small">Всего работ</div>
+        <div class="h4 mb-0">{{ total_works }}</div>
+      </div>
+      <div class="col-md-3">
+        <div class="text-muted small">Общее время</div>
+        <div class="h4 mb-0">{{ total_duration_str }}</div>
+      </div>
+      <div class="col-md-2">
+        <div class="text-muted small">Ремонт</div>
+        <div class="h5 mb-0">{{ work_types_count.REPAIR }}</div>
+      </div>
+      <div class="col-md-2">
+        <div class="text-muted small">Обслуживание</div>
+        <div class="h5 mb-0">{{ work_types_count.MAINTENANCE }}</div>
+      </div>
+      <div class="col-md-2">
+        <div class="text-muted small">Диагностика</div>
+        <div class="h5 mb-0">{{ work_types_count.DIAG }}</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="card shadow-sm">
+  <div class="card-header bg-white fw-semibold">Детализация работ</div>
+  <div class="card-body p-0">
+    {% if work_rows %}
+    <div class="table-responsive">
+      <table class="table table-hover mb-0">
+        <thead class="table-light">
+          <tr>
+            <th>Дата</th>
+            <th>Заявка</th>
+            <th>Тип работы</th>
+            <th class="text-end">Затрачено времени</th>
+            <th>Результат</th>
+            <th>Статус заявки</th>
+          </tr>
+        </thead>
+        <tbody>
+          {% for work in work_rows %}
+          <tr>
+            <td>
+              <div>{{ work.start_at.strftime('%Y-%m-%d') if work.start_at else '—' }}</div>
+              <div class="text-muted small">{{ work.start_at.strftime('%H:%M') if work.start_at else '' }}</div>
+            </td>
+            <td>
+              <a href="{{ url_for('tickets.view_ticket', ticket_id=work.ticket_id) }}" class="text-decoration-none">
+                #{{ work.ticket_id }} — {{ work.ticket_title }}
+              </a>
+              <div class="small">
+                <span class="badge bg-{{ 'danger' if work.ticket_priority == 'URGENT' else 'warning' if work.ticket_priority == 'HIGH' else 'info' if work.ticket_priority == 'MEDIUM' else 'secondary' }}">
+                  {{ work.ticket_priority }}
+                </span>
+              </div>
+            </td>
+            <td>
+              <span class="badge bg-primary">{{ work.work_type }}</span>
+            </td>
+            <td class="text-end">
+              <strong>{{ work.duration_str }}</strong>
+            </td>
+            <td>
+              <div class="text-truncate" style="max-width: 200px;" title="{{ work.result }}">
+                {{ work.result }}
+              </div>
+            </td>
+            <td>
+              {% if work.ticket_status == 'DONE' %}
+                <span class="badge bg-success">Завершена</span>
+              {% elif work.ticket_status == 'IN_PROGRESS' %}
+                <span class="badge bg-warning">В работе</span>
+              {% elif work.ticket_status == 'NEW' %}
+                <span class="badge bg-secondary">Новая</span>
+              {% elif work.ticket_status == 'CANCELED' %}
+                <span class="badge bg-dark">Отменена</span>
+              {% else %}
+                <span class="badge bg-secondary">{{ work.ticket_status }}</span>
+              {% endif %}
+            </td>
+          </tr>
+          {% endfor %}
+        </tbody>
+        <tfoot class="table-light">
+          <tr>
+            <td colspan="3" class="fw-semibold">Итого:</td>
+            <td class="text-end fw-semibold">{{ total_duration_str }}</td>
+            <td colspan="2"></td>
+          </tr>
+        </tfoot>
+      </table>
+    </div>
+    {% else %}
+    <div class="p-4 text-center text-muted">
+      У данного инженера пока нет зарегистрированных работ.
+    </div>
+    {% endif %}
+  </div>
+</div>
+{% endblock %}

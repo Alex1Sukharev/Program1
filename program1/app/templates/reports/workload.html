@@ -1,0 +1,40 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Загрузка инженеров</h2>
+
+<div class="alert alert-secondary">
+  <div>Открытых заявок без исполнителя: <strong>{{ unassigned }}</strong></div>
+  {% if recommend %}
+  <div class="small text-muted mt-1">Рекомендуемый инженер для назначения (минимальная загрузка): <strong>{{ recommend.full_name }}</strong></div>
+  {% endif %}
+</div>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-hover mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>Инженер</th>
+          <th class="text-end">Активные</th>
+          <th class="text-end">HIGH</th>
+          <th class="text-end">URGENT</th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in rows %}
+        <tr>
+          <td>
+            <a href="{{ url_for('reports.workload_engineer_detail', engineer_id=r.engineer.id) }}" class="text-decoration-none">
+              {{ r.engineer.full_name }}
+            </a>
+          </td>
+          <td class="text-end">{{ r.active }}</td>
+          <td class="text-end">{{ r.high }}</td>
+          <td class="text-end">{{ r.urgent }}</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+{% endblock %}

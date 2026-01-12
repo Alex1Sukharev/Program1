@@ -1,0 +1,45 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Прогноз и рекомендации (ROP)</h2>
+
+<div class="card shadow-sm">
+  <div class="table-responsive">
+    <table class="table table-sm align-middle mb-0">
+      <thead class="table-light">
+        <tr>
+          <th>SKU</th>
+          <th>Материал</th>
+          <th class="text-end">Остаток</th>
+          <th class="text-end">Прогноз/день</th>
+          <th class="text-end">ROP</th>
+          <th class="text-end">Цель</th>
+          <th class="text-end">Реком.</th>
+          <th class="text-end">Дней хватит</th>
+          <th></th>
+        </tr>
+      </thead>
+      <tbody>
+        {% for r in recs %}
+          <tr class="{{ 'table-warning' if r.needs_order else '' }}">
+            <td class="text-muted">{{ r.sku }}</td>
+            <td class="fw-semibold">{{ r.name }}</td>
+            <td class="text-end">{{ r.stock }}</td>
+            <td class="text-end">{{ r.daily_forecast }}</td>
+            <td class="text-end">{{ r.rop }}</td>
+            <td class="text-end">{{ r.target }}</td>
+            <td class="text-end fw-semibold">{{ r.recommended_qty }}</td>
+            <td class="text-end">{{ r.days_left if r.days_left is not none else '—' }}</td>
+            <td class="text-end">
+              {% if r.needs_order %}<span class="badge bg-warning text-dark">Нужен заказ</span>{% endif %}
+            </td>
+          </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</div>
+
+<div class="text-muted small mt-2">
+  Формула: ROP = спрос(lead time) + страховой запас (min). Реком. количество покрывает lead time + буфер 7 дней.
+</div>
+{% endblock %}

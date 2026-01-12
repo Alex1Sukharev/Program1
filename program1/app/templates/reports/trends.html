@@ -1,0 +1,55 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Тренды и аналитика</h2>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Динамика заявок и нарушений SLA (14 дней)</div>
+      <div class="card-body">
+        <canvas id="chart1" height="110"></canvas>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Распределение приоритетов (30 дней)</div>
+      <div class="card-body">
+        <canvas id="chart2" height="180"></canvas>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.3/dist/chart.umd.min.js"></script>
+<script>
+  const series = {{ series|tojson }};
+  const labels = series.map(x => x.date);
+  const created = series.map(x => x.created);
+  const rbr = series.map(x => x.reaction_breaches);
+  const rsb = series.map(x => x.restore_breaches);
+
+  new Chart(document.getElementById('chart1'), {
+    type: 'line',
+    data: {
+      labels,
+      datasets: [
+        { label: 'Создано заявок', data: created },
+        { label: 'SLA реакция: нарушения', data: rbr },
+        { label: 'SLA восстановление: нарушения', data: rsb }
+      ]
+    },
+    options: { responsive: true }
+  });
+
+  const dist = {{ dist|tojson }};
+  const pLabels = Object.keys(dist);
+  const pValues = Object.values(dist);
+
+  new Chart(document.getElementById('chart2'), {
+    type: 'bar',
+    data: { labels: pLabels, datasets: [{ label: 'Кол-во', data: pValues }] },
+    options: { responsive: true }
+  });
+</script>
+{% endblock %}

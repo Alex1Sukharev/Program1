@@ -1,0 +1,54 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">{{ title }}</h2>
+<div class="card shadow-sm">
+  <div class="card-body">
+    <form method="post">
+      {{ form.hidden_tag() }}
+      <div class="row g-3">
+        <div class="col-md-8">
+          {{ form.title.label(class="form-label") }}
+          {{ form.title(class="form-control") }}
+        </div>
+        <div class="col-md-4">
+          {{ form.priority.label(class="form-label") }}
+          {{ form.priority(class="form-select") }}
+        </div>
+        <div class="col-12">
+          {{ form.description.label(class="form-label") }}
+          {{ form.description(class="form-control", rows="6") }}
+        </div>
+        <div class="col-md-3">
+          {{ form.status.label(class="form-label") }}
+          {{ form.status(class="form-select") }}
+        </div>
+        <div class="col-md-5">
+          {{ form.client_id.label(class="form-label") }}
+          {{ form.client_id(class="form-select") }}
+        </div>
+        <div class="col-md-4">
+          {{ form.assigned_to.label(class="form-label") }}
+          {{ form.assigned_to(class="form-select") }}
+        </div>
+        <div class="col-md-6">
+          {{ form.contract_id.label(class="form-label") }}
+          {{ form.contract_id(class="form-select") }}
+        </div>
+        <div class="col-md-6">
+          {{ form.equipment_id.label(class="form-label") }}
+          {{ form.equipment_id(class="form-select") }}
+        </div>
+      </div>
+      <div class="mt-3 d-flex gap-2">
+        {{ form.submit(class="btn btn-primary") }}
+        <a class="btn btn-outline-secondary" href="{{ url_for('tickets.list_tickets') }}">Назад</a>
+      </div>
+      {% if current_user.role_name == "Engineer" %}
+        <div class="alert alert-info mt-3 mb-0">
+          Вы входите как инженер: система сохраняет изменения безопасно — вы не можете менять клиента/договор/исполнителя.
+        </div>
+      {% endif %}
+    </form>
+  </div>
+</div>
+{% endblock %}

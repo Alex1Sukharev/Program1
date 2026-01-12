@@ -1,0 +1,53 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Оптимизация (симплекс-метод)</h2>
+
+<div class="alert alert-info">
+  Введите задачу в форме: <strong>max cᵀx</strong>, при ограничениях <strong>Ax ≤ b</strong>, <strong>x ≥ 0</strong>.
+  Разделитель строк матрицы A — точка с запятой <code>;</code>. Элементы — через пробел или запятую.
+</div>
+
+<form method="post" class="card shadow-sm">
+  <div class="card-body">
+    <div class="mb-3">
+      <label class="form-label">Матрица A</label>
+      <textarea class="form-control" name="A" rows="3">{{ A }}</textarea>
+      <div class="form-text">Пример: <code>2, 1; 1, 2</code></div>
+    </div>
+    <div class="row g-3">
+      <div class="col-md-6">
+        <label class="form-label">Вектор b</label>
+        <input class="form-control" name="b" value="{{ b }}">
+        <div class="form-text">Пример: <code>8, 8</code></div>
+      </div>
+      <div class="col-md-6">
+        <label class="form-label">Вектор c</label>
+        <input class="form-control" name="c" value="{{ c }}">
+        <div class="form-text">Пример: <code>3, 5</code></div>
+      </div>
+    </div>
+    <button class="btn btn-primary mt-3" type="submit">Решить</button>
+  </div>
+</form>
+
+{% if error %}
+<div class="alert alert-danger mt-3">{{ error }}</div>
+{% endif %}
+
+{% if result %}
+<div class="card shadow-sm mt-3">
+  <div class="card-header bg-white fw-semibold">Результат</div>
+  <div class="card-body">
+    <div>Статус: <strong>{{ result.status }}</strong></div>
+    <div>Оптимум: <strong>{{ "%.4f"|format(result.optimum) }}</strong></div>
+    <div class="mt-2">План x:</div>
+    <ul class="mb-0">
+      {% for v in result.x %}
+        <li>x{{ loop.index }} = {{ "%.4f"|format(v) }}</li>
+      {% endfor %}
+    </ul>
+    <div class="small text-muted mt-2">Итерации: {{ result.iterations }}</div>
+  </div>
+</div>
+{% endif %}
+{% endblock %}

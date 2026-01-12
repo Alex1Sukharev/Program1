@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="row justify-content-center">
+  <div class="col-md-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white"><span class="fw-semibold">Вход</span></div>
+      <div class="card-body">
+        <form method="post" action="{{ url_for('auth.login_post') }}">
+          {{ form.hidden_tag() }}
+          <div class="mb-3">
+            {{ form.email.label(class="form-label") }}
+            {{ form.email(class="form-control", placeholder="admin@example.com") }}
+          </div>
+          <div class="mb-3">
+            {{ form.password.label(class="form-label") }}
+            {{ form.password(class="form-control", placeholder="••••••••") }}
+          </div>
+          <div class="d-grid">
+            {{ form.submit(class="btn btn-primary") }}
+          </div>
+          <div class="small text-muted mt-3">
+            Демо-аккаунты (создаются автоматически при первом запуске):<br>
+            admin@example.com / admin1234<br>
+            manager@example.com / manager1234<br>
+            eng1@example.com / engineer1234
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

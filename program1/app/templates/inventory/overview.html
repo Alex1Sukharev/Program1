@@ -1,0 +1,72 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <h2 class="mb-0">Склад и материалы</h2>
+  {% if current_user.role_name in ["Admin","Manager"] %}
+    <div class="d-flex gap-2">
+      <a class="btn btn-outline-primary" href="{{ url_for('inventory.new_item') }}">Добавить материал</a>
+      <a class="btn btn-primary" href="{{ url_for('inventory.new_movement') }}">Провести движение</a>
+    </div>
+  {% endif %}
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-7">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Остатки</div>
+      <div class="table-responsive">
+        <table class="table table-sm align-middle mb-0">
+          <thead class="table-light">
+            <tr>
+              <th>SKU</th>
+              <th>Наименование</th>
+              <th class="text-end">Остаток</th>
+              <th class="text-end">Min</th>
+              <th class="text-end">Lead</th>
+            </tr>
+          </thead>
+          <tbody>
+            {% for it in items %}
+              <tr>
+                <td class="text-muted">{{ it.sku }}</td>
+                <td class="fw-semibold">{{ it.name }}</td>
+                <td class="text-end">{{ it.stock }}</td>
+                <td class="text-end">{{ it.min_stock }}</td>
+                <td class="text-end">{{ it.lead_time_days }} дн.</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-5">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Прогноз и точка заказа (ROP)</div>
+      <div class="card-body">
+        <div class="table-responsive">
+          <table class="table table-sm align-middle">
+            <thead>
+              <tr>
+                <th>Материал</th>
+                <th class="text-end">ROP</th>
+                <th class="text-end">Реком.</th>
+              </tr>
+            </thead>
+            <tbody>
+              {% for r in recs[:8] %}
+                <tr class="{{ 'table-warning' if r.needs_order else '' }}">
+                  <td>{{ r.sku }}</td>
+                  <td class="text-end">{{ r.rop }}</td>
+                  <td class="text-end">{{ r.recommended_qty }}</td>
+                </tr>
+              {% endfor %}
+            </tbody>
+          </table>
+        </div>
+        <div class="text-muted small">Реком. количество покрывает срок поставки + буфер 7 дней и страховой запас.</div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

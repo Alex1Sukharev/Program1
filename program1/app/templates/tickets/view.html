@@ -1,0 +1,47 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="d-flex justify-content-between align-items-center mb-3">
+  <div>
+    <h2 class="mb-1">Заявка #{{ t.id }} — {{ t.title }}</h2>
+    <div class="text-muted">Клиент: {{ t.client.name }} · Статус: {{ t.status }} · Приоритет: {{ t.priority }}</div>
+  </div>
+    <div class="d-flex gap-2">
+    <a class="btn btn-outline-primary" href="{{ url_for('tickets.edit_ticket', ticket_id=t.id) }}">Редактировать</a>
+    {% if current_user.is_authenticated and current_user.role_name in ['Admin','Manager'] %}
+      {% if t.assignee %}
+        <button class="btn btn-secondary" type="button" disabled
+                title="Инженер уже назначен. Для изменения используйте кнопку «Редактировать».">
+          Инженер уже назначен
+        </button>
+      {% else %}
+        <form method="post" action="{{ url_for('tickets.auto_assign', ticket_id=t.id) }}">
+          <button class="btn btn-primary" type="submit">Авто-назначить инженера</button>
+        </form>
+      {% endif %}
+    {% endif %}
+  </div>
+</div>
+
+<div class="row g-3">
+  <div class="col-lg-8">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Описание</div>
+      <div class="card-body">
+        <p class="mb-0" style="white-space: pre-wrap;">{{ t.description }}</p>
+      </div>
+    </div>
+  </div>
+  <div class="col-lg-4">
+    <div class="card shadow-sm">
+      <div class="card-header bg-white fw-semibold">Паспорт</div>
+      <div class="card-body small">
+        <div class="d-flex justify-content-between"><span class="text-muted">Исполнитель</span><span>{{ t.assignee.full_name if t.assignee else '—' }}</span></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Создана</span><span>{{ t.created_at.strftime('%Y-%m-%d %H:%M') }}</span></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Назначена</span><span>{{ t.assigned_at.strftime('%Y-%m-%d %H:%M') if t.assigned_at else '—' }}</span></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Начата</span><span>{{ t.started_at.strftime('%Y-%m-%d %H:%M') if t.started_at else '—' }}</span></div>
+        <div class="d-flex justify-content-between"><span class="text-muted">Закрыта</span><span>{{ t.closed_at.strftime('%Y-%m-%d %H:%M') if t.closed_at else '—' }}</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+{% endblock %}

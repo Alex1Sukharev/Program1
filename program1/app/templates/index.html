@@ -1,0 +1,14 @@
+{% extends "base.html" %}
+{% block content %}
+<div class="p-4 p-md-5 mb-4 rounded text-bg-light border">
+  <div class="col-lg-8 px-0">
+    <h1 class="display-6">Прототип DSS/ИСПУР для сервисной компании МСБ</h1>
+    <p class="lead my-3">
+      Учёт заявок, контроль SLA, склад и прогнозирование расходников (ROP), KPI и управленческие отчёты.
+    </p>
+    <p class="lead mb-0">
+      <a class="btn btn-primary" href="{{ url_for('auth.login') }}">Войти</a>
+    </p>
+  </div>
+</div>
+{% endblock %}

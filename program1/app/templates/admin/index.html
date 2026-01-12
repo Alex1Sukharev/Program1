@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block content %}
+<h2 class="mb-3">Администрирование</h2>
+<div class="row g-3">
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Импорт данных</h5>
+        <p class="text-muted mb-2">Загрузка клиентов и заявок из CSV/Excel для ускорения внедрения.</p>
+        <a class="btn btn-primary" href="{{ url_for('admin.import_data') }}">Открыть</a>
+      </div>
+    </div>
+  </div>
+  {% if current_user.role_name == 'Admin' %}
+  <div class="col-md-6">
+    <div class="card shadow-sm">
+      <div class="card-body">
+        <h5 class="card-title">Пользователи</h5>
+        <p class="text-muted mb-2">Создание пользователей и назначение ролей.</p>
+        <a class="btn btn-primary" href="{{ url_for('admin.users_list') }}">Открыть</a>
+      </div>
+    </div>
+  </div>
+  {% endif %}
+</div>
+{% endblock %}
